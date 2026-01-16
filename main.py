@@ -1,0 +1,22 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+df = pd.read_csv("data/bank-full.csv", sep=";")
+df['y'] = df['y'].map({'yes':1, 'no':0})
+
+X = pd.get_dummies(df.drop('y', axis=1), drop_first=True)
+y = df['y']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+model = DecisionTreeClassifier(max_depth=5, random_state=42)
+model.fit(X_train, y_train)
+
+pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, pred))
+print(classification_report(y_test, pred))
